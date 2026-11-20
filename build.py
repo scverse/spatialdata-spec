@@ -126,13 +126,11 @@ def path_of(version):
 
 
 def data_models(versions):
-    """One build per data model version, from the newest released storage format that encodes it."""
+    """One build per data model version, from the newest released storage format that encodes it, or,
+    for a data model that only a draft encodes (the development version), from that draft."""
     builds = {}
-    for v in versions:
-        if not v.get("draft"):
-            builds.setdefault(
-                v["data_model"], {"ref": v["ref"], "source": v.get("source"), "data_model": v["data_model"]}
-            )
+    for v in sorted(versions, key=lambda v: bool(v.get("draft"))):
+        builds.setdefault(v["data_model"], {"ref": v["ref"], "source": v.get("source"), "data_model": v["data_model"]})
     return list(builds.values())
 
 
