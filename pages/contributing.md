@@ -107,40 +107,17 @@ data model is written once, for every storage format that encodes it. Releases a
 `data-model-<version>` and `storage-format-<version>`, the text as first released; they are never
 moved.
 
-The branches `data-model` and `storage-format` hold the **development version**: every change is a
-pull request against them and is merged as soon as it is accepted. The website shows the result as
-the development version (`dev`), next to the released versions, until a release collects the
-changes. A change that touches both parts is two pull requests, one against each branch, that link
-to each other. A change that needs a new storage format version (see
-{ref}`contributing-version-numbers`) also gives the container format version a `-dev` suffix and
-lists the change in {ref}`storage-next`.
+The branches hold the **development version**: changes are pull requests against them, merged once
+accepted, and the website shows the result as `dev`, next to the released versions, until a release
+collects them. A change that touches both parts is two pull requests, one against each branch, that
+link to each other. A change that needs a new version also gives the draft's container format
+version a `-dev` suffix and lists the change in {ref}`storage-next`.
 
-Each released version has a branch `maintenance/storage-format-<version>` (or
-`maintenance/data-model-<version>`), made from its tag, from which the website builds it. It takes
-only corrections that change neither what is valid nor what is recommended: typos, broken links,
-clarifications. Under its title, each specification page says whether its text is as released or
-corrected since, linking the changes; its footer names the commit the text was built from and the
-release tag.
-
-(contributing-version-numbers)=
-### Version numbers
-
-Whether a release needs a new version, and which, follows from comparing the stores (for the data
-model: the datasets) that are valid under the old and the new text. Validity means meeting the
-requirements (MUST); recommendations (SHOULD) never decide it.
-
-| Valid under old ⇒ valid under new | Valid under new ⇒ valid under old | Example | Version |
-|---|---|---|---|
-| yes | yes | an added or changed recommendation | patch: 0.4.1, data model 1.0.1 |
-| yes | no | an addition older readers can ignore | data model minor: 1.1 |
-| no | either | a stricter requirement, a changed meaning or encoding | data model major: 2.0 |
-
-Every change to the stored bytes or to validity (the last two rows) also needs a new storage format
-version with a new container format version, which, while the storage format is below 1.0, is the
-next minor version (0.5). A patch version keeps the container and element versions of the version it
-patches; 0.4 is 0.4.0. The website lists each version once without its patch number (0.4, 1.0) and
-shows its newest patch release; the page header names the exact version, and the version history
-links the text of each patch release as tagged.
+Each released version is built from a branch `maintenance/storage-format-<version>` (or
+`maintenance/data-model-<version>`) made from its tag. It takes only corrections: bug fixes to the
+prose and clarifications, which change neither what is valid nor what is recommended. Under its
+title, each specification page says whether its text is as released or corrected since, linking the
+changes; its footer names the commit the text was built from and the release tag.
 
 ### When a new version starts
 
