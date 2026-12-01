@@ -138,7 +138,9 @@ requirements (MUST); recommendations (SHOULD) never decide it.
 Every change to the stored bytes or to validity (the last two rows) also needs a new storage format
 version with a new container format version, which, while the storage format is below 1.0, is the
 next minor version (0.5). A patch version keeps the container and element versions of the version it
-patches; 0.4 is 0.4.0.
+patches; 0.4 is 0.4.0. The website lists each version once without its patch number (0.4, 1.0) and
+shows its newest patch release; the page header names the exact version, and the version history
+links the text of each patch release as tagged.
 
 ### When a new version starts
 
