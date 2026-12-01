@@ -15,6 +15,10 @@ only when its stored bytes change. Since container 0.2, the container version ch
 element version does, so it is the single version string of a store; within container 0.1, element
 versions changed on their own (see the {ref}`compatibility-matrix`).
 
+A **patch version** of the storage format (0.4.1) adds or changes recommendations only: it keeps the
+container and element versions of the version it patches (0.4 = 0.4.0), and the same stores are
+valid. It encodes the patch version of the data model released with it.
+
 Several version numbers are involved. A store records the container format, element and NGFF
 versions (and optionally the writing software's version), but not the storage format or data
 model version.
@@ -52,10 +56,22 @@ Candidate changes for storage format 0.5 (container format 0.3); none is agreed 
 | Storage format | Data model | Container format (`spatialdata_attrs.version`) | Status |
 |----------------|------------|---------------------------------------------------|--------|
 | 0.5 | 1.0 (provisional) | `"0.3"` | upcoming: no accepted changes yet; its data model version depends on the RFCs it adopts; see {ref}`storage-next` |
-| **0.4** | **1.0** | `"0.2"` | current; written by `spatialdata` ≥ 0.6 by default |
+| **0.4.1** | **1.0.1** | `"0.2"` | current: 0.4 with added recommendations, same stores; written by `spatialdata` ≥ 0.6 by default; [text as released](https://github.com/scverse/spatialdata-spec/blob/storage-format-0.4.1/storage-format.md) |
+| 0.4 (0.4.0) | 1.0 | `"0.2"` | superseded by 0.4.1; [text as released](https://github.com/scverse/spatialdata-spec/blob/storage-format-0.4/storage-format.md) |
 | 0.3 | 1.0 | `"0.1"` | deprecated; written by `spatialdata` 0.4.0 – 0.5.x, and by ≥ 0.6 on request |
 | 0.2 | 1.0 | `"0.1"`, or absent | deprecated; written by `spatialdata` 0.2.2 – 0.3.x |
 | 0.1 | 1.0 | absent, read as `"0.1"` | deprecated; written by `spatialdata` < 0.2.2 |
+
+### Changes in 0.4.1
+
+Encodes data model 1.0.1 ({doc}`changes <data-model-versions>`).
+
+- Labels: writers should not write boolean labels; the recommendation on how lower resolution levels
+  are computed moves to the data model; the divergences from NGFF are documented
+  ([#89](https://github.com/scverse/spatialdata-spec/pull/89)).
+- Labels: writers should use the smallest integer type that holds all values; implementation note
+  on the 2<sup>53</sup> limit and on negative values
+  ([#101](https://github.com/scverse/spatialdata-spec/pull/101)).
 
 (compatibility-matrix)=
 ## Compatibility matrix
@@ -65,7 +81,7 @@ abstract data model it encodes.
 
 | Storage format | Data model | Written by `spatialdata` | container | raster | shapes | points | tables | Zarr | NGFF version string |
 |----------------|------------|--------------------------|-----------|--------|--------|--------|--------|------|---------------------|
-| **0.4** | **1.0** | ≥ 0.6.0 (default) | **0.2** | **0.3** | **0.3** | **0.2** | **0.2** | v3 | `"0.5-dev-spatialdata"`<br>NGFF 0.5 + draft RFC-5 (transformations)[^ngff-compliance] |
+| **0.4.1**, 0.4 | **1.0.1**, 1.0 | ≥ 0.6.0 (default) | **0.2** | **0.3** | **0.3** | **0.2** | **0.2** | v3 | `"0.5-dev-spatialdata"`<br>NGFF 0.5 + draft RFC-5 (transformations)[^ngff-compliance] |
 | 0.3 | 1.0 | 0.4.0 – 0.5.x[^on-request] | 0.1 | 0.2 | 0.2 | 0.1 | 0.1 | v2 | `"0.4-dev-spatialdata"`<br>NGFF 0.4 + draft RFC-5 (transformations)[^ngff-compliance] |
 | 0.2 | 1.0 | 0.2.2 – 0.3.x | 0.1 (recorded from 0.3.0) | 0.1 | 0.2 | 0.1 | 0.1 | v2 | `"0.4"`<br>NGFF 0.4 + draft RFC-5 (transformations)[^ngff-compliance] |
 | 0.1 | 1.0 | < 0.2.2 | 0.1 (not recorded) | 0.1 | 0.1 | 0.1 | 0.1 | v2 | `"0.4"`<br>NGFF 0.4 + draft RFC-5 (transformations)[^ngff-compliance] |
