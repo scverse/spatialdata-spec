@@ -503,9 +503,7 @@ def main():
             version["data_model_from"] = data_model_from[model]
         sources = {
             "content": provenance(version, release_tags.get(version["ref"])),
-            "data_model": provenance(
-                version["data_model_from"], version["data_model_from"]["tag"]
-            )
+            "data_model": provenance(version["data_model_from"], version["data_model_from"]["tag"])
             if version.get("data_model_from")
             else None,
         }
