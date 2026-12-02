@@ -324,9 +324,50 @@ def _sources(pagename):
                 "since": source.get("since"),
                 "since_version": source["since"].rsplit("-", 1)[1] if source.get("since") else None,
                 "since_url": f"{repository_url}/compare/{source['since']}...{commit}" if source.get("since") else None,
+                **_patch_changes(part, tag),
             }
         )
     return sources
+
+
+def _patch_changes(part, tag):
+    """For a patch release (data-model-1.0.1): the version it follows (1.0.0, or 1.0.1 for 1.0.2) and
+    its section "Changes in 1.0.1" in the version history of its part."""
+    version = tag.rsplit("-", 1)[1] if tag else ""
+    if version.count(".") != 2:  # not a patch release: 1.0 = 1.0.0
+        return {}
+    history = "data-model-versions" if part == "data_model" else "storage-format-versions"
+    return {
+        "previous": _previous(version),
+        "changes_url": f"{site_url}{history}.html#changes-in-{version.replace('.', '-')}",
+    }
+
+
+def _previous(version):
+    """The version a patch release follows: 1.0.0 for 1.0.1 (its tag: data-model-1.0), 1.0.1 for 1.0.2."""
+    major_minor, patch = version.rsplit(".", 1)
+    return f"{major_minor}.{int(patch) - 1}" if int(patch) > 1 else f"{major_minor}.0"
+
+
+_PATCH_CHANGES = re.compile(r"^### Changes in ((\d+\.\d+)\.(\d+))$", re.M)
+_HISTORIES = {"data-model-versions": "data-model", "storage-format-versions": "storage-format"}
+
+
+def _add_diffs(app, docname, source):
+    """Under each "Changes in 1.0.1" of a version history: a link to the diff of the text since the
+    version it follows (data-model-1.0...data-model-1.0.1)."""
+    part = _HISTORIES.get(docname)
+    if part is None:
+        return
+
+    def diff(m):
+        version, major_minor, patch = m.groups()
+        previous = _previous(version)
+        before = f"{part}-{major_minor}" if int(patch) == 1 else f"{part}-{previous}"
+        url = f"{repository_url}/compare/{before}...{part}-{version}"
+        return f'{m.group(0)}\n\n[Full diff since {previous}]({url} "{before}...{part}-{version}").'
+
+    source[0] = _PATCH_CHANGES.sub(diff, source[0])
 
 
 def _status(s):
@@ -336,10 +377,15 @@ def _status(s):
     day = f"{date.day} {date:%b %Y}"
     what = f"{s['name']} {s['version']}".strip()
     local = ", with local changes" if s["dirty"] else ""
+    patch = (
+        f', [changes since {s["previous"]}]({s["changes_url"]} "Changes in {s["version"]}")'
+        if s.get("previous")
+        else ""
+    )
     if s["released"]:
-        return f"{what}, [as released]({s['tag_url']})"
+        return f"{what}, [as released]({s['tag_url']}){patch}"
     if s["tag"]:
-        return f'{what}, [corrected {day}]({s["compare_url"]} "Changes since the release"){local}'
+        return f'{what}, [corrected {day}]({s["compare_url"]} "Changes since the release"){local}{patch}'
     if s.get("since"):
         return (
             f"{what}, draft of {day}{local}, "
@@ -382,6 +428,7 @@ def _page_context(app, pagename, templatename, context, doctree):
 
 
 def setup(app):
+    app.connect("source-read", _add_diffs)
     app.connect("source-read", _add_status, priority=600)  # after spec_authors: above its byline
     # after the post-transforms, which is where MyST adds the footnotes
     app.connect("doctree-resolved", _footnotes_into_notes)
