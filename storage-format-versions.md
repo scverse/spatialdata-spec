@@ -3,8 +3,8 @@
 Each **storage format version** is one row of the {ref}`compatibility-matrix`: the container
 format, the element versions and the Zarr and OME-Zarr versions that a `spatialdata` release
 writes. Each storage format version encodes one version of the **abstract data model**
-({doc}`data model versions <data-model-versions>`); a change to the data model always comes with a
-new storage format version.
+({doc}`data model versions <data-model-versions>`); a change to the data model other than a patch
+release always comes with a new storage format version.
 
 Within a store, the storage format is identified by its **container format** version, which a store
 records in its root attributes as `spatialdata_attrs.version`, for example `"0.2"` (from `spatialdata`
