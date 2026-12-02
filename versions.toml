@@ -11,9 +11,11 @@
 # under their data model version (data-model/<data_model>/python/<version>/).
 #
 #   ref             branch or tag the content comes from: storage-format (data-model) for the
-#                   development version, the release tag of a version (its newest patch release), or
-#                   maintenance/storage-format-<version> once that version has been corrected
-#   tag             release tag, if not storage-format-<storage_format> (a patch release)
+#                   development version, the release tag of a version (storage-format-0.4), or
+#                   maintenance/storage-format-<version> once that version has been corrected. A
+#                   release tag stands for its newest patch release: build.py builds 0.4 from the
+#                   tag storage-format-0.4.<patch> with the highest patch number, if there is one, so
+#                   that a patch release needs no change here
 #   data_model      version of the abstract data model
 #   storage_format  storage format version
 #   draft           true for a version still under development (shows the draft banner)
@@ -33,9 +35,8 @@ version = "dev"
 ref = "data-model" # the development version: changes merged since the last release
 
 [[data_model]]
-version = "1.0" # its newest patch release: 1.0.1
-ref = "data-model-1.0.1"
-tag = "data-model-1.0.1"
+version = "1.0"
+ref = "data-model-1.0" # its newest patch release (1.0.1)
 
 [[version]]
 ref = "storage-format" # the development version: changes merged since the last release
@@ -44,8 +45,7 @@ storage_format = "dev"
 draft = true
 
 [[version]]
-ref = "storage-format-0.4.1" # its newest patch release: 0.4.1
-tag = "storage-format-0.4.1"
+ref = "storage-format-0.4" # its newest patch release (0.4.1)
 data_model = "1.0"
 storage_format = "0.4"
 preferred = true
