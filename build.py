@@ -482,6 +482,7 @@ def main():
     # the release tag of each storage format version, by the branch its text comes from
     # a version may name its tag: the series "0.4" is built from its newest patch, tag storage-format-0.4.1
     release_tags = {v["ref"]: v.get("tag", f"storage-format-{v['storage_format']}") for v in listing["version"]}
+    dev_models = {v["data_model"] for v in listing["version"] if v.get("draft")}
     for version in versions:  # the root and a preview show the data model of the preferred version
         model = version.get("data_model") or preferred["data_model"]
         if model in data_model_from:
@@ -495,6 +496,16 @@ def main():
             else None,
         }
         version["provenance"] = {k: v for k, v in sources.items() if v}
+        if version.get("draft") or model in dev_models:  # the development version: since the last release
+            since = {
+                "content": release_tags.get(preferred["ref"]),
+                "data_model": data_model_from.get(preferred["data_model"], {}).get("tag")
+                or f"data-model-{preferred['data_model']}",
+            }
+            for part, tag in since.items():
+                found = git("rev-parse", "--verify", "--quiet", f"refs/tags/{tag}^{{commit}}", check=False)
+                if part in version["provenance"] and tag and found.returncode == 0:
+                    version["provenance"][part]["since"] = tag
 
     shutil.rmtree(args.out, ignore_errors=True)
     args.out.mkdir(parents=True, exist_ok=True)  # a server may hold the emptied directory open
