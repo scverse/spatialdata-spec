@@ -371,27 +371,26 @@ def _add_diffs(app, docname, source):
 
 
 def _status(s):
-    """One part of the status line: "Storage format 0.4, corrected 16 Nov 2026", the date linking
-    to the changes since the release; the commits and tags are in the footer (spec-source.html)."""
+    """One part of the status line: "Storage format 0.4.1 (corrected 16 Nov 2026, release notes)": the
+    date links the changes since the release, "release notes" the section of a patch release in the
+    version history; the commits and tags are in the footer (spec-source.html)."""
     date = datetime.strptime(s["date"], "%Y-%m-%d")
     day = f"{date.day} {date:%b %Y}"
-    what = f"{s['name']} {s['version']}".strip()
-    local = ", with local changes" if s["dirty"] else ""
-    patch = (
-        f', [changes since {s["previous"]}]({s["changes_url"]} "Changes in {s["version"]}")'
-        if s.get("previous")
-        else ""
-    )
     if s["released"]:
-        return f"{what}, [as released]({s['tag_url']}){patch}"
-    if s["tag"]:
-        return f'{what}, [corrected {day}]({s["compare_url"]} "Changes since the release"){local}{patch}'
+        notes = [f"[as released]({s['tag_url']})"]
+    elif s["tag"]:
+        notes = [f'[corrected {day}]({s["compare_url"]} "Changes since the release")']
+    elif s.get("since"):
+        notes = [f"draft of {day}"]
+    else:
+        notes = [f"[draft of {day}]({s['url']})"]
+    if s["dirty"]:
+        notes.append("with local changes")
     if s.get("since"):
-        return (
-            f"{what}, draft of {day}{local}, "
-            f'[changes since {s["since_version"]}]({s["since_url"]} "Changes since the last release")'
-        )
-    return f"{what}, [draft of {day}]({s['url']}){local}"
+        notes.append(f'[changes since {s["since_version"]}]({s["since_url"]} "Changes since the last release")')
+    elif s.get("previous"):
+        notes.append(f'[release notes]({s["changes_url"]} "Changes in {s["version"]} since {s["previous"]}")')
+    return f"{s['name']} {s['version']}".strip() + f" ({', '.join(notes)})"
 
 
 _H1 = re.compile(r"^# .+$", re.M)
