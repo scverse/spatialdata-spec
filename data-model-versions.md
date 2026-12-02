@@ -1,11 +1,12 @@
 (data-model-versions)=
 # Data model version history
 
-The abstract data model is versioned as `MAJOR.MINOR.PATCH`. A patch version adds or changes
-recommendations only, so the same datasets are valid; a minor version adds concepts that older
-readers can safely ignore; a major version removes or changes a concept. Each
+The abstract data model is versioned as `MAJOR.MINOR.PATCH`. A patch version collects corrections
+and added or changed recommendations, so the same datasets are valid; a minor version adds concepts
+that older readers can safely ignore; a major version removes or changes a concept. Each
 {ref}`storage format version <storage-versions>` encodes one data model version, which is
-therefore not written to stores. Corrections to the text change no version.
+therefore not written to stores. Corrections can also be made to a released version without a new
+version; the next patch version then includes them.
 
 (data-model-next)=
 ## Upcoming version
@@ -23,7 +24,7 @@ with the first storage format version that encodes it (see {ref}`contributing-ve
 
 Data model 1.0 is the model as `spatialdata` has implemented it up to 0.8, described in
 {doc}`data-model`; all storage formats so far encode it. Its patch releases differ only in
-recommendations, so the same datasets are valid under each.
+corrections and recommendations, so the same datasets are valid under each.
 
 ### Changes in 1.0.1
 
