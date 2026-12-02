@@ -59,8 +59,7 @@ Candidate changes for storage format 0.5 (container format 0.3); none is agreed 
 | Storage format | Data model | Container format (`spatialdata_attrs.version`) | Status |
 |----------------|------------|---------------------------------------------------|--------|
 | 0.5 | 1.0 (provisional) | `"0.3"` | upcoming: no accepted changes yet; its data model version depends on the RFCs it adopts; see {ref}`storage-next` |
-| **0.4.1** | **1.0** | `"0.2"` | current: 0.4 with added recommendations, same stores; written by `spatialdata` ≥ 0.6 by default; [text as released](https://github.com/scverse/spatialdata-spec/blob/storage-format-0.4.1/storage-format.md) |
-| 0.4 (0.4.0) | 1.0 | `"0.2"` | superseded by 0.4.1; [text as released](https://github.com/scverse/spatialdata-spec/blob/storage-format-0.4/storage-format.md) |
+| **0.4** | **1.0** | `"0.2"` | current; written by `spatialdata` ≥ 0.6 by default; patch releases: **0.4.1** ([text as released](https://github.com/scverse/spatialdata-spec/blob/storage-format-0.4.1/storage-format.md)), 0.4.0 ([text as released](https://github.com/scverse/spatialdata-spec/blob/storage-format-0.4/storage-format.md)) |
 | 0.3 | 1.0 | `"0.1"` | deprecated; written by `spatialdata` 0.4.0 – 0.5.x, and by ≥ 0.6 on request |
 | 0.2 | 1.0 | `"0.1"`, or absent | deprecated; written by `spatialdata` 0.2.2 – 0.3.x |
 | 0.1 | 1.0 | absent, read as `"0.1"` | deprecated; written by `spatialdata` < 0.2.2 |
@@ -84,7 +83,7 @@ abstract data model it encodes.
 
 | Storage format | Data model | Written by `spatialdata` | container | raster | shapes | points | tables | Zarr | NGFF version string |
 |----------------|------------|--------------------------|-----------|--------|--------|--------|--------|------|---------------------|
-| **0.4.1**, 0.4 | **1.0** | ≥ 0.6.0 (default) | **0.2** | **0.3** | **0.3** | **0.2** | **0.2** | v3 | `"0.5-dev-spatialdata"`<br>NGFF 0.5 + draft RFC-5 (transformations)[^ngff-compliance] |
+| **0.4** | **1.0** | ≥ 0.6.0 (default) | **0.2** | **0.3** | **0.3** | **0.2** | **0.2** | v3 | `"0.5-dev-spatialdata"`<br>NGFF 0.5 + draft RFC-5 (transformations)[^ngff-compliance] |
 | 0.3 | 1.0 | 0.4.0 – 0.5.x[^on-request] | 0.1 | 0.2 | 0.2 | 0.1 | 0.1 | v2 | `"0.4-dev-spatialdata"`<br>NGFF 0.4 + draft RFC-5 (transformations)[^ngff-compliance] |
 | 0.2 | 1.0 | 0.2.2 – 0.3.x | 0.1 (recorded from 0.3.0) | 0.1 | 0.2 | 0.1 | 0.1 | v2 | `"0.4"`<br>NGFF 0.4 + draft RFC-5 (transformations)[^ngff-compliance] |
 | 0.1 | 1.0 | < 0.2.2 | 0.1 (not recorded) | 0.1 | 0.1 | 0.1 | 0.1 | v2 | `"0.4"`<br>NGFF 0.4 + draft RFC-5 (transformations)[^ngff-compliance] |
