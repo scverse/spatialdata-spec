@@ -15,9 +15,11 @@ only when its stored bytes change. Since container 0.2, the container version ch
 element version does, so it is the single version string of a store; within container 0.1, element
 versions changed on their own (see the {ref}`compatibility-matrix`).
 
-A **patch version** of the storage format (0.4.1) adds or changes recommendations only: it keeps the
-container and element versions of the version it patches (0.4 = 0.4.0), and the same stores are
-valid. It encodes the patch version of the data model released with it.
+A **patch version** of the storage format (0.4.1) collects corrections and added or changed
+recommendations: it keeps the container and element versions of the version it patches
+(0.4 = 0.4.0), and the same stores are valid. It encodes the patch version of the data model
+released with it. Corrections can also be made to a released version without a new version; the
+next patch version then includes them.
 
 Several version numbers are involved. A store records the container format, element and NGFF
 versions (and optionally the writing software's version), but not the storage format or data
