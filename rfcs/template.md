@@ -3,7 +3,7 @@ rfc: N  # the next number not used on the branch or by an open pull request, nev
 title: "Title"
 authors: "First Author ([@first-author](https://github.com/first-author)), Second Author; input from Third Person ([@third-person](https://github.com/third-person)), Fourth Person"  # names, no email addresses; GitHub handles optional
 status: "draft"  # idea, planned, draft, under review, accepted, specified, released, rejected or withdrawn
-type: "data model; storage format; discussion"  # keep what applies: data model and/or storage format; or discussion alone, when the RFC changes neither
+type: "data model; storage format; Spatial AnnData; discussion"  # keep what applies: any of data model, storage format, Spatial AnnData; or discussion alone, when the RFC changes neither
 created: YYYY-MM-DD
 ---
 

@@ -9,8 +9,8 @@ new RFCs start from the {doc}`RFC template <rfcs/template>`.
 % begin rfc-table
 % end rfc-table
 
-Type: what the RFC changes, one or both of *data model* · *storage format*; *discussion* when it changes
-neither, e.g. an RFC about implementations.
+Type: what the RFC changes, one or more of *data model* · *storage format* · *Spatial AnnData*;
+*discussion* when it changes none of them, e.g. an RFC about implementations.
 
 Statuses: *idea* (not yet written up) · *planned* (agreed to be written) · *draft* (pull request
 open) · *under review* (on this page, discussed and revised) · *accepted* (design agreed) ·
