@@ -11,13 +11,11 @@ created: 2026-12-11
 
 ## Abstract
 
-A profile of Spatial AnnData ({doc}`RFC 6 <0006-spatial-anndata>`) for the common case: 2D cell or spot locations in
-`obsm["spatial"]` and a few scalar `obs` properties such as cell areas, for one or several samples.
-Every object that follows the profile is a valid Spatial AnnData object, so full implementations
-read it unchanged; software that implements only the profile writes conforming objects with a few
-fixed choices, and reads them with one `obs` column that tools such as squidpy can use directly to
-keep neighbour graphs within a sample and coordinate system. For writers of spatial tables and for
-analysis tools that need a simple, safe default rather than the full specification.
+Simple Spatial AnnData defines a restricted profile of {doc}`Spatial AnnData <0006-spatial-anndata>`
+designed to lower the barrier to adoption by consuming software. By constraining the permitted
+representations, the profile allows readers to support common spatial analysis use cases without
+implementing the full Spatial AnnData specification. Producers targeting this profile benefit from
+broader interoperability.
 
 ## Description
 
