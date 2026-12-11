@@ -31,9 +31,12 @@ jobs:
   preview:
     if: github.event_name == 'pull_request'
     # the website code as it is now, in this repository: not pinned on purpose
-    uses: scverse/spatialdata-spec/.github/workflows/preview.yaml@site # zizmor: ignore[unpinned-uses]
+    # TEMPORARY until the site pull request is merged: its website code builds spatial-anndata;
+    # revert to @site (and drop site_ref) before merging
+    uses: scverse/spatialdata-spec/.github/workflows/preview.yaml@jangleixner/site-spatial-anndata # zizmor: ignore[unpinned-uses]
     with:
       content: spatial-anndata
+      site_ref: jangleixner/site-spatial-anndata
     secrets:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
