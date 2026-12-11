@@ -8,7 +8,8 @@ built on its own, from the newest storage format that encodes it, into
 _site/data-model/<data model>/, where no storage format is selected. The site root is the
 preferred version with the pages of the site itself (pages/): it holds the pages that show the
 latest state for every version (version history, implementations), and the RFCs, from their own
-branch (rfcs, see [rfcs] in versions.toml); every other build links to the RFCs there. Every
+branch (rfcs, see [rfcs] in versions.toml), and the Spatial AnnData draft, from its branch
+(spatial-anndata, see [spatial_anndata]); every other build links to them there. Every
 page's navigation lists
 all versions, written when the page is built (site/_ext/static_nav.py), so that it works without
 JavaScript; every deploy builds every version. Afterwards, the pages of all builds share the
@@ -20,6 +21,7 @@ versions for other tools.
     uv run build.py --source ../spatialdata-spec     # a working copy of the content, as a preview
     uv run build.py --data-model-source ../dm        # every version, with a working copy of the data model
     uv run build.py --rfcs-source ../rfcs            # every version, with a working copy of the RFCs
+    uv run build.py --spatial-anndata-source ../sad  # every version, with a working copy of Spatial AnnData
     uv run build.py --site-url http://localhost:8000/ && python -m http.server -d _site
     uv run build.py --preview-of https://spatialdata-spec.scverse.org/  # a banner: "Preview, see ..."
 """
@@ -197,6 +199,7 @@ def build(version, listed, out, tmp, site_url, strict, preview_pr, preview_of):
         if version.get("latest"):
             shutil.copytree(PAGES, docs, dirs_exist_ok=True)
             overlay(version["rfcs_from"], docs)
+            overlay(version["spatial_anndata_from"], docs)
             rfc_table(docs)
         else:
             link_root_pages(docs, site_url)
@@ -279,8 +282,8 @@ def rfc_table(docs):
     page.write_text(text[: text.index(start) + len(start)] + table + text[text.index(end) :], encoding="utf-8")
 
 
-# the pages that exist once, at the root: those of pages/ and the RFCs (rfcs.md, rfcs/)
-ROOT_PAGES = sorted(p.stem for p in PAGES.glob("*.md")) + ["rfcs"]
+# the pages that exist once, at the root: those of pages/, the RFCs (rfcs.md, rfcs/) and Spatial AnnData
+ROOT_PAGES = sorted(p.stem for p in PAGES.glob("*.md")) + ["rfcs", "spatial-anndata"]
 # {doc}`text <page>`, {doc}`page`, {doc}`text <rfcs/0001-name>`
 DOC_LINK = re.compile(r"\{doc\}`(?:([^`<]*?)\s*<)?/?((?:" + "|".join(ROOT_PAGES) + r")(?:/[^>`]*)?)>?`")
 # {ref}`text <label>`, {ref}`label`
@@ -463,6 +466,9 @@ def main():
         "--data-model-source", type=Path, help="build the data model from this checkout, as a preview of it"
     )
     parser.add_argument("--rfcs-source", type=Path, help="build the RFCs from this checkout, as a preview of them")
+    parser.add_argument(
+        "--spatial-anndata-source", type=Path, help="build Spatial AnnData from this checkout, as a preview of it"
+    )
     parser.add_argument("--pr", default="", help="pull request number, for the preview banner")
     parser.add_argument(
         "--preview-of",
@@ -509,7 +515,14 @@ def main():
         # the root: the preferred version with the pages of the site, which show the latest state
         # (version history, implementations) for every version
         rfcs = {"source": args.rfcs_source} if args.rfcs_source else listing["rfcs"]
-        latest = {"ref": preferred["ref"], "source": preferred.get("source"), "latest": True, "rfcs_from": rfcs}
+        sad = {"source": args.spatial_anndata_source} if args.spatial_anndata_source else listing["spatial_anndata"]
+        latest = {
+            "ref": preferred["ref"],
+            "source": preferred.get("source"),
+            "latest": True,
+            "rfcs_from": rfcs,
+            "spatial_anndata_from": sad,
+        }
         versions = [latest, *data_models(versions), *versions]
     # the changelogs of the development version, for every build; a preview shows its own
     changelogs = {

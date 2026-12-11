@@ -30,6 +30,11 @@
 [rfcs]
 ref = "rfcs"
 
+# Spatial AnnData (spatial-anndata.md), a draft for discussion, comes from its own branch too and is
+# built once, into the site root, like the RFCs.
+[spatial_anndata]
+ref = "spatial-anndata"
+
 [[data_model]]
 version = "dev"
 ref = "data-model" # the development version: changes merged since the last release

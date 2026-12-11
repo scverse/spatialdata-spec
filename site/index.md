@@ -78,5 +78,6 @@ if you could take a moment to complete
 data-model
 storage-format
 rfcs
+spatial-anndata
 contributing
 ```

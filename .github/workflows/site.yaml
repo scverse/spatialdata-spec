@@ -1,9 +1,9 @@
 name: Site
 
 # Builds every version listed in versions.toml, each from its branch, and deploys the site to GitHub
-# Pages on a push to this branch and on workflow_dispatch: the branches data-model, storage-format
-# and rfcs dispatch this workflow (on this branch) on every push to them (their preview.yaml), so
-# that the site shows their current state.
+# Pages on a push to this branch and on workflow_dispatch: the branches data-model, storage-format,
+# rfcs and spatial-anndata dispatch this workflow (on this branch) on every push to them (their
+# preview.yaml), so that the site shows their current state.
 
 on:
   push:

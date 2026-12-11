@@ -25,7 +25,7 @@ LATEST = {
 }
 # pages of the project, which exist once, at the root: (page, title); every other build has no
 # toctree entry for them (build.py), so their entries are added here
-PROJECT = [("rfcs", "RFCs"), ("contributing", "Contributing")]
+PROJECT = [("rfcs", "RFCs"), ("spatial-anndata", "Spatial AnnData"), ("contributing", "Contributing")]
 
 
 class Build:
