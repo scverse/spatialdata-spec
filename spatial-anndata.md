@@ -622,6 +622,56 @@ exists, has the same `spec`, and is valid ({ref}`spatial-anndata-consumer`); eve
 `uns["__props"]` and `uns["__cs"]` is a valid ID; and `obsm["spatial"]`, if present, is numeric
 with components `x`, `y`[, `z`].
 
+(spatial-anndata-profiles)=
+## Extension profiles
+
+A profile restricts this specification for a common case and adds conventions on top of it. Every
+object that follows a profile conforms to this specification; software unaware of the profile
+ignores its additions.
+
+(spatial-anndata-simple)=
+### Simple Spatial AnnData
+
+2D cell or spot locations in `obsm["spatial"]` and scalar `obs` properties such as cell areas, for
+one or several samples. An object follows the profile if every row's `obsm["spatial"]` descriptor
+carries the marker
+
+```python
+"extensions": {"spatialdata-spec.scverse.org":
+               "https://spatialdata-spec.scverse.org/spatial-anndata-simple/0.1"}
+```
+
+Producers that set the marker:
+
+- write `obsm["spatial"]` as a NumPy array of shape `(n, 2)` with `"ndim": 2` and
+  `"transforms_as": "point"`;
+- describe further keys only as `obs` scalars, with law `tensor` and valence `[0, 0]`, or without
+  `transforms_as`;
+- set `cs`, `unit` and `group_keys` in every descriptor; use one point unit per coordinate system,
+  `"micrometer"` or `"pixel"`, and for areas `"micrometer^2"` or `"pixel"`
+  ({ref}`spatial-anndata-descriptors`);
+- write `obs["__group_x_cs"]`, a string with one value per combination of group
+  ({ref}`spatial-anndata-groups`) and CS ID; values of different combinations MUST NOT
+  collide, for example `"_".join((*group_values, cs_id))`;[^group-x-cs]
+- update `obs["__group_x_cs"]` whenever the coordinate system or grouping of a row changes.
+
+Software that changes rows without maintaining `obs["__group_x_cs"]` creates new descriptors
+without the marker ({ref}`spatial-anndata-extensions`), so those rows leave the profile.
+
+Consumers MAY restrict proximity operations to rows with equal `obs["__group_x_cs"]` among rows
+whose descriptors carry the marker, without further checks; for example
+`squidpy.gr.spatial_neighbors(adata, library_key="__group_x_cs")`. Rows without the marker are
+handled by the full specification.[^simple-profile]
+
+```python
+adata.obs["__group_x_cs"]               # "s1_672819045673821" for all cells of sample s1
+adata.uns["__props"]["483920175538201"] = {
+    "spec": S, "cs": "672819045673821", "ndim": 2, "transforms_as": "point",
+    "unit": "micrometer", "group_keys": ["sample"],
+    "extensions": {"spatialdata-spec.scverse.org":
+                   "https://spatialdata-spec.scverse.org/spatial-anndata-simple/0.1"}}
+```
+
 (spatial-anndata-before-adoption)=
 ## Before adoption
 
@@ -851,3 +901,12 @@ Deferred tensor details:
 
 [^second-language]: The OME-NGFF table proposal stalled in part over implementability outside
     Python ([ome/ngff#178](https://github.com/ome/ngff/issues/178)).
+
+[^group-x-cs]: Groups are defined per descriptor and only within one coordinate system, while
+    squidpy and similar tools take a single `obs` column for their library key. Including the CS ID
+    keeps the values of independently written objects distinct after `anndata.concat`. The profile
+    reserves the column name; this specification otherwise reserves no keys starting with `__`.
+
+[^simple-profile]: Consumers implementing only the profile treat everything outside it (other laws,
+    3D, unknown fields, unmarked rows) as unknown ({ref}`spatial-anndata-consumer`): they may use
+    such values as ordinary data, but not for spatial operations.
