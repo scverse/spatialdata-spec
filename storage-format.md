@@ -1400,7 +1400,6 @@ NGFF has no table type. SpatialData tables follow the spirit of the (unmerged) N
     named gets its index as a number rather than a string
     ([spatialdata#1136](https://github.com/scverse/spatialdata/issues/1136)). Readers therefore
     meet numbers in the stores written so far.
-
 [^other-types]: `spatialdata` fails to read an element that uses them, or skips the element with
     `on_bad_files="warn"`.
 [^multiindex]: `spatialdata` does not check this: it writes a shapes element with a pandas
