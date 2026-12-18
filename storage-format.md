@@ -463,7 +463,8 @@ requested resolution and compose its per-level `scale` with the element transfor
 Relative to NGFF 0.5: the `version` string is not a released version; `axes` are restricted to
 `c(z)yx` and `time` is not allowed; `multiscales[0].coordinateTransformations` uses the RFC-5-style
 encoding with named output coordinate systems rather than the released `scale`/`translation`-only
-form; `spatialdata_attrs` is an extension. A conforming NGFF 0.5 reader can still open the arrays
+form; `omero.channels[*].label` MAY be a number, whereas NGFF requires a string;
+`spatialdata_attrs` is an extension. A conforming NGFF 0.5 reader can still open the arrays
 and per-level scales if it ignores the version string.
 :::::
 
