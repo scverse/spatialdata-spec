@@ -8,9 +8,10 @@ change, and what each version writes, is described in the {doc}`version history
 
 ## Unreleased
 
-- Images: `omero.channels[*].label` SHOULD be a string, as NGFF requires, instead of a string or
-  a number; readers MUST still accept the numbers earlier writers gave channels that were never
-  named ([#135](https://github.com/scverse/spatialdata-spec/pull/135)).
+- Images: `omero.channels[*].label` SHOULD be a string, as NGFF requires, and MAY be a number;
+  readers fall back to `"0" … "n-1"` rather than `0 … n-1` when it is absent
+  ([#135](https://github.com/scverse/spatialdata-spec/pull/135),
+  [#136](https://github.com/scverse/spatialdata-spec/pull/136)).
 
 ## 0.4.1 (2026-12-02)
 
