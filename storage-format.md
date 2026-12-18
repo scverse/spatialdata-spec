@@ -439,7 +439,8 @@ Relative to NGFF 0.4: the `version` string claims NGFF 0.4, but
 `multiscales[0].coordinateTransformations` uses the RFC-5-style encoding with named output
 coordinate systems rather than the `scale`/`translation`-only form of NGFF 0.4, so a conforming
 NGFF 0.4 reader may reject the metadata or misread the transformations; `axes` are restricted to
-`c(z)yx` and `time` is not allowed. The arrays and per-level scales are valid NGFF 0.4.
+`c(z)yx` and `time` is not allowed; `omero.channels[*].label` MAY be a number, whereas NGFF
+requires a string. The arrays and per-level scales are valid NGFF 0.4.
 :::::
 
 (storage-labels)=
