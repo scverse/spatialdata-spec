@@ -431,7 +431,8 @@ Raster format 0.3, in `images/<name>/zarr.json` → `attributes`:
 
 `omero.channels`
 : SHOULD be present with one object per `c` index, in order. `label` is the channel name and
-  MAY be a string or a number. Readers SHOULD fall back to `0 … n-1` when absent. Other
+  SHOULD be a string, as NGFF requires. Readers MUST accept a number, which writers produced
+  for channels that were never named. Readers SHOULD fall back to `0 … n-1` when absent. Other
   `omero` fields defined by NGFF (`window`, `color`, `rdefs`, …) MAY be present and are not
   interpreted by SpatialData.
 
@@ -463,9 +464,10 @@ requested resolution and compose its per-level `scale` with the element transfor
 Relative to NGFF 0.5: the `version` string is not a released version; `axes` are restricted to
 `c(z)yx` and `time` is not allowed; `multiscales[0].coordinateTransformations` uses the RFC-5-style
 encoding with named output coordinate systems rather than the released `scale`/`translation`-only
-form; in `omero.channels[*]`, `label` MAY be a number where NGFF requires a string, and the `color`
-and `window` that NGFF requires MAY be absent; `spatialdata_attrs` is an extension. A conforming
-NGFF 0.5 reader can still open the arrays and per-level scales if it ignores the version string.
+form; in `omero.channels[*]`, readers MUST accept a number for `label` where NGFF requires a string,
+and the `color` and `window` that NGFF requires MAY be absent; `spatialdata_attrs` is an extension.
+A conforming NGFF 0.5 reader can still open the arrays and per-level scales if it ignores the
+version string.
 :::::
 
 (storage-labels)=
