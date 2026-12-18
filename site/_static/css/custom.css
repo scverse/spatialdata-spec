@@ -267,17 +267,22 @@ h1 img.heading-icon {
     }
 }
 
-/* footnotes of a table show as previews too, on screen; the table's scroll container (wide tables
-   scroll sideways) would clip them, so they are placed relative to the viewport, at their
-   reference. Printing shows them below the table, as table notes; so does the screen of a browser
-   without anchor positioning, instead of the previews */
+/* footnotes of a table or an admonition show as previews too, on screen; the table's scroll
+   container (wide tables scroll sideways) and the admonition's rounded corners (overflow: hidden)
+   would clip them, so they are placed relative to the viewport, at their reference. A table's
+   footnotes show below it, as table notes, in print and on the screen of a browser without anchor
+   positioning; an admonition's show as previews there too, with the admonition not clipping while
+   one is shown */
 @media screen {
-    table .footnote-anchor {
+    table .footnote-anchor,
+    .admonition .footnote-anchor {
         anchor-name: --footnote-anchor;
         anchor-scope: --footnote-anchor;
     }
     table .footnote-anchor:hover > .footnote-preview,
-    table .footnote-anchor:focus-within > .footnote-preview {
+    table .footnote-anchor:focus-within > .footnote-preview,
+    .admonition .footnote-anchor:hover > .footnote-preview,
+    .admonition .footnote-anchor:focus-within > .footnote-preview {
         position: fixed;
         position-anchor: --footnote-anchor;
         inset: auto;
@@ -296,6 +301,12 @@ h1 img.heading-icon {
     @media screen {
         aside.footnote-list:has(> .table-note) {
             display: block;
+        }
+        /* an admonition keeps its content inside its rounded corners; it does not, while a preview
+           is shown, as the theme itself does for an open toggle */
+        .admonition:has(.footnote-anchor:hover),
+        .admonition:has(.footnote-anchor:focus-within) {
+            overflow: visible;
         }
     }
 }

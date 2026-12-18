@@ -3,8 +3,8 @@
 Each footnote reference gets a copy of its footnote's text beside it, which custom.css shows on
 hover or keyboard focus. On screen the previews replace the list of footnotes; printing hides them
 and shows the list, at the end of the page; footnotes referenced from a table it shows below that
-table instead, as table notes. (The previews in a table are placed outside its scroll container,
-which would clip them; custom.css.) The source stays ordinary MyST footnotes.
+table instead, as table notes. (The previews in a table and in an admonition are placed outside
+the container that would clip them; custom.css.) The source stays ordinary MyST footnotes.
 """
 
 from docutils import nodes
