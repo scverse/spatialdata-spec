@@ -8,6 +8,10 @@ change, and what each version writes, is described in the {doc}`version history
 
 ## Unreleased
 
+- Images: `omero.channels[*].label` SHOULD be a string, as NGFF requires, instead of a string or
+  a number; readers MUST still accept the numbers earlier writers gave channels that were never
+  named ([#135](https://github.com/scverse/spatialdata-spec/pull/135)).
+
 ## 0.4.1 (2026-12-02)
 
 - Labels: writers should not write boolean labels; the recommendation on how lower resolution levels
