@@ -430,11 +430,10 @@ Raster format 0.3, in `images/<name>/zarr.json` → `attributes`:
 : MAY be present. Informational; readers MUST NOT interpret it.[^multiscales-name]
 
 `omero.channels`
-: SHOULD be present with one object per `c` index, in order. `label` is the channel name and
-  SHOULD be a string, as NGFF requires. Readers MUST accept a number, which writers produced
-  for channels that were never named. Readers SHOULD fall back to `0 … n-1` when absent. Other
-  `omero` fields defined by NGFF (`window`, `color`, `rdefs`, …) MAY be present and are not
-  interpreted by SpatialData.
+: SHOULD be present with one object per `c` index, in order. `label` is the channel name. It
+  SHOULD be a string, as NGFF requires, and MAY be a number.[^omero-label] Readers SHOULD fall
+  back to `"0" … "n-1"` when absent. Other `omero` fields defined by NGFF (`window`, `color`,
+  `rdefs`, …) MAY be present and are not interpreted by SpatialData.
 
 `spatialdata_attrs.version`
 : MUST be `"0.3"`.
@@ -464,10 +463,9 @@ requested resolution and compose its per-level `scale` with the element transfor
 Relative to NGFF 0.5: the `version` string is not a released version; `axes` are restricted to
 `c(z)yx` and `time` is not allowed; `multiscales[0].coordinateTransformations` uses the RFC-5-style
 encoding with named output coordinate systems rather than the released `scale`/`translation`-only
-form; in `omero.channels[*]`, readers MUST accept a number for `label` where NGFF requires a string,
-and the `color` and `window` that NGFF requires MAY be absent; `spatialdata_attrs` is an extension.
-A conforming NGFF 0.5 reader can still open the arrays and per-level scales if it ignores the
-version string.
+form; in `omero.channels[*]`, `label` MAY be a number where NGFF requires a string, and the `color`
+and `window` that NGFF requires MAY be absent; `spatialdata_attrs` is an extension. A conforming
+NGFF 0.5 reader can still open the arrays and per-level scales if it ignores the version string.
 :::::
 
 (storage-labels)=
@@ -1398,6 +1396,11 @@ NGFF has no table type. SpatialData tables follow the spirit of the (unmerged) N
     multiscale images. For single-scale images it leaves the name to ome-zarr-py, which writes
     `"image"` from version 0.18 ([ome-zarr-py#515](https://github.com/ome/ome-zarr-py/pull/515))
     and the group path before.
+[^omero-label]: `spatialdata` writes the `c` coordinate as it is, so a channel that was never
+    named gets its index as a number rather than a string
+    ([spatialdata#1136](https://github.com/scverse/spatialdata/issues/1136)). Readers therefore
+    meet numbers in the stores written so far.
+
 [^other-types]: `spatialdata` fails to read an element that uses them, or skips the element with
     `on_bad_files="warn"`.
 [^multiindex]: `spatialdata` does not check this: it writes a shapes element with a pandas
