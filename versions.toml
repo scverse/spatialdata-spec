@@ -45,7 +45,7 @@ storage_format = "dev"
 draft = true
 
 [[version]]
-ref = "storage-format-0.4" # its newest patch release (0.4.1)
+ref = "maintenance/storage-format-0.4" # released as the tag storage-format-0.4.1
 data_model = "1.0"
 storage_format = "0.4"
 preferred = true
