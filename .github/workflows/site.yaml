@@ -39,6 +39,7 @@ jobs:
     permissions:
       contents: read
       pages: read # configure-pages reads the URL of the site
+      pull-requests: read # build.py links the pull requests open for each RFC
     steps:
       - *clone
       - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
@@ -50,6 +51,7 @@ jobs:
       - name: Build every version in versions.toml (warnings treated as errors)
         env:
           BASE_URL: ${{ steps.pages.outputs.base_url }}
+          GITHUB_TOKEN: ${{ github.token }} # the open pull requests, from the API: not the runner's rate limit
         run: uv run build.py ${BASE_URL:+--site-url "$BASE_URL/"}
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:

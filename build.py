@@ -8,8 +8,9 @@ built on its own, from the newest storage format that encodes it, into
 _site/data-model/<data model>/, where no storage format is selected. The site root is the
 preferred version with the pages of the site itself (pages/): it holds the pages that show the
 latest state for every version (version history, implementations), and the RFCs, from their own
-branch (rfcs, see [rfcs] in versions.toml); every other build links to the RFCs there. Every
-page's navigation lists
+branch (rfcs, see [rfcs] in versions.toml); every other build links to the RFCs there. An RFC whose
+text is still in an open pull request against that branch carries a link to it, and to the preview
+that pull request deploys (open_pulls). Every page's navigation lists
 all versions, written when the page is built (site/_ext/static_nav.py), so that it works without
 JavaScript; every deploy builds every version. Afterwards, the pages of all builds share the
 assets of the root, and sitemap.xml lists the canonical URL of every page; versions.json lists the
@@ -20,6 +21,7 @@ versions for other tools.
     uv run build.py --source ../spatialdata-spec     # a working copy of the content, as a preview
     uv run build.py --data-model-source ../dm        # every version, with a working copy of the data model
     uv run build.py --rfcs-source ../rfcs            # every version, with a working copy of the RFCs
+    uv run build.py --no-pulls                       # without asking GitHub for the open RFC pull requests
     uv run build.py --site-url http://localhost:8000/ && python -m http.server -d _site
     uv run build.py --preview-of https://spatialdata-spec.scverse.org/  # a banner: "Preview, see ..."
 """
@@ -37,12 +39,19 @@ import sys
 import tarfile
 import tempfile
 import tomllib
+import urllib.error
+import urllib.request
 from pathlib import Path
 from urllib.parse import urlparse
 
 HERE = Path(__file__).resolve().parent
 WEB = HERE / "site"
 DEFAULT_SITE_URL = "https://spatialdata-spec.scverse.org/"
+# the repository the RFCs and their pull requests live in, from the package metadata
+REPOSITORY_URL = tomllib.loads((HERE / "pyproject.toml").read_text())["project"]["urls"]["Source"]
+REPOSITORY = urlparse(REPOSITORY_URL).path.strip("/")
+# the preview a pull request of this repository deploys (.github/workflows/preview.yaml)
+PREVIEW_URL = "https://pr-{number}.spatialdata-spec.pages.dev/"
 
 
 def git(*args, check=True):
@@ -197,7 +206,7 @@ def build(version, listed, out, tmp, site_url, strict, preview_pr, preview_of):
         if version.get("latest"):
             shutil.copytree(PAGES, docs, dirs_exist_ok=True)
             overlay(version["rfcs_from"], docs)
-            rfc_table(docs)
+            rfc_table(docs, version.get("rfc_pulls", {}))
         else:
             link_root_pages(docs, site_url)
         env = {
@@ -226,7 +235,138 @@ def build(version, listed, out, tmp, site_url, strict, preview_pr, preview_of):
             git("worktree", "remove", "--force", str(src))
 
 
-def rfc_header(path, head):
+# a numbered RFC, not rfcs/template.md; the name goes into the link to its preview, so only the
+# characters of the names in rfcs/
+RFC_FILE = re.compile(r"rfcs/0*(\d+)-[A-Za-z0-9._-]+\.md")
+
+
+def github(path):
+    """A GET from the GitHub API, as JSON, with the token in the environment if there is one:
+    GITHUB_TOKEN in CI, where unauthenticated requests share the rate limit of the runner's address.
+    A token that may not read pull requests (that of a workflow which does not grant
+    pull-requests: read, as preview.yaml cannot: its callers would have to grant it first) is
+    refused; the request is then made again without it."""
+    url = f"https://api.github.com/{path}"
+    headers = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    for auth in ({"Authorization": f"Bearer {token}"}, {}) if token else ({},):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=headers | auth), timeout=30) as response:
+                return json.load(response)
+        except urllib.error.HTTPError as error:
+            if not auth or error.code not in (401, 403):
+                raise
+
+
+# the authors whose pull requests the site links as soon as they are opened: an owner, member or
+# collaborator of the repository. Anyone else's is linked only once a maintainer has approved the
+# deployment of its preview (preview_approved), so that nobody can put a link on the RFCs of the
+# published site by opening a pull request. The workflow of the branch rfcs deploys the site for a
+# pull request by these authors only; fork-preview.yaml of main deploys it for the others, once
+# approved.
+TRUSTED = ("OWNER", "MEMBER", "COLLABORATOR")
+# the comment fork-preview.yaml of main posts on a pull request from a fork once a maintainer has
+# approved the deployment of its preview and it is deployed, as github-actions[bot]: nobody else can
+# post as that account in this repository
+APPROVED_PREVIEW = "<!-- fork-preview -->"
+
+
+def preview_approved(number):
+    """Whether the preview of a pull request from a fork has been deployed, after a maintainer
+    approved it: the comment with the link that fork-preview.yaml of main then posts. Its first
+    deploy posts the comment and later ones edit it, so it stays where it was posted: every page of
+    the discussion is read, which for an RFC may be long."""
+    page = 1
+    while comments := github(f"repos/{REPOSITORY}/issues/{number}/comments?per_page=100&page={page}"):
+        if any(
+            (c.get("user") or {}).get("login") == "github-actions[bot]"
+            and str(c.get("body", "")).startswith(APPROVED_PREVIEW)
+            for c in comments
+        ):
+            return True
+        page += 1
+    return False
+
+
+def open_pulls(base):
+    """The open pull requests against the branch base, by the number of the RFC each one touches:
+    {6: [{"number": 122, "stem": "0006-spatial-anndata", "preview": True}]}.
+
+    An RFC whose text is still in a pull request is listed on the site all the same, as the branch
+    has it, with the pull request and its preview linked from the table and from the page itself: a
+    reader of the published site reaches the proposal instead of a stub that ends in nothing. A pull
+    request belongs to every RFC whose file it touches, so one that revises several is linked from
+    each of their rows.
+
+    A pull request by an owner, member or collaborator of the repository (TRUSTED) is linked from
+    the start; anyone else's only once a maintainer has approved the deployment of its preview
+    (preview_approved). The preview of a pull request from a fork waits for that approval too, so it
+    is linked only once deployed; a preview deployed later than the site is linked by the next
+    deploy of the site, which fork-preview.yaml of main runs.
+
+    The site is built without any of this when GitHub cannot be reached, or when the response is not
+    what we expect: the RFCs are then shown as the branch has them, and the build does not fail."""
+    found = {}  # (RFC, pull request): its entry, once however many files of the RFC it touches
+    try:
+        pulls = github(f"repos/{REPOSITORY}/pulls?state=open&per_page=100&base={base}")
+        for pull in pulls:
+            head = pull.get("head") or {}
+            fork = (head.get("repo") or {}).get("fork", True)  # a deleted head repository: assume one
+            approved = fork and preview_approved(pull["number"])
+            if pull.get("author_association") not in TRUSTED and not approved:
+                continue
+            has_preview = approved or not fork
+            for changed in github(f"repos/{REPOSITORY}/pulls/{pull['number']}/files?per_page=100"):
+                if not (match := RFC_FILE.fullmatch(changed["filename"])):
+                    continue
+                key = (int(match[1]), pull["number"])
+                # a file the pull request removes has no page in its preview
+                kept = changed.get("status") != "removed"
+                if kept or key not in found:
+                    found[key] = {"number": pull["number"], "stem": Path(changed["filename"]).stem}
+                    found[key]["preview"] = kept and has_preview
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+        print(f"build.py: open pull requests are not linked from the RFCs ({error!r})", flush=True)
+        return {}
+    by_rfc = {}
+    for (rfc, _), entry in sorted(found.items()):
+        by_rfc.setdefault(rfc, []).append(entry)
+    return by_rfc
+
+
+def pull_links(pulls):
+    """Links to the pull requests open for one RFC and to the preview each of them deploys."""
+    links = []
+    for pull in pulls:
+        link = f"[#{pull['number']}]({REPOSITORY_URL}/pull/{pull['number']})"
+        if pull["preview"]:
+            # Cloudflare Pages serves the pages without the suffix and redirects <page>.html there
+            page = PREVIEW_URL.format(number=pull["number"]) + f"rfcs/{pull['stem']}"
+            link += f" ([preview]({page}))"
+        links.append(link)
+    return " · ".join(links)
+
+
+# statuses that mean the RFC has not been written up on the branch: an open pull request for one of
+# these holds the text itself, so the RFC is a draft (rfcs.md explains the statuses)
+UNWRITTEN = ("", "idea", "planned")
+
+
+def rfc_status(head, pulls):
+    """The status of an RFC as the table and its page show it: the status of its header, said to be
+    a draft while a pull request holds the text that the branch does not have yet, and the pull
+    requests open for it."""
+    status = str(head.get("status", ""))
+    if pulls and status in UNWRITTEN:
+        status = "draft"
+    if not pulls:
+        if status == "draft":  # said to have a pull request open, and none has: a header to correct
+            print(f"build.py: RFC {head['rfc']} is a draft with no open pull request", flush=True)
+        return status
+    return f"{status} — {pull_links(pulls)}" if status else pull_links(pulls)
+
+
+def rfc_header(path, head, status):
     """Write the authors, status, type and creation date of an RFC below its title, from its header."""
     text = path.read_text(encoding="utf-8")
     _, front, body = text.split("---\n", 2)
@@ -238,7 +378,7 @@ def rfc_header(path, head):
         str(v)
         for v in (
             f"RFC {head['rfc']}",
-            head.get("status"),
+            status,
             head.get("type"),
             head.get("created") and f"created {head['created']}",
         )
@@ -255,18 +395,20 @@ def rfc_header(path, head):
     path.write_text(f"---\n{front}---\n\n{title}\n\n{block}\n{rest}", encoding="utf-8")
 
 
-def rfc_table(docs):
+def rfc_table(docs, pulls):
     """The table of RFCs on rfcs.md, from the headers of the numbered files in rfcs/ (not the template);
-    a field missing from a header leaves its cell empty."""
+    a field missing from a header leaves its cell empty. The status of each RFC also carries the pull
+    requests open for it (open_pulls), on the table and on the RFC's own page."""
     import yaml
 
     rows = []
     for path in sorted((docs / "rfcs").glob("[0-9]*.md")):
         head = yaml.safe_load(path.read_text(encoding="utf-8").split("---\n", 2)[1])
-        rfc_header(path, head)
+        status = rfc_status(head, pulls.get(int(head["rfc"]), []))
+        rfc_header(path, head, status)
         rows.append(
             f"| {head['rfc']} | {{doc}}`{head['title']} <rfcs/{path.stem}>` | {head.get('type', '')} "
-            f"| {head.get('authors', '')} | {head.get('status', '')} | {head.get('created', '')} |"
+            f"| {head.get('authors', '')} | {status} | {head.get('created', '')} |"
         )
     header = [
         "| No. | RFC | Type | Authors | Status | Created |",
@@ -465,6 +607,12 @@ def main():
     parser.add_argument("--rfcs-source", type=Path, help="build the RFCs from this checkout, as a preview of them")
     parser.add_argument("--pr", default="", help="pull request number, for the preview banner")
     parser.add_argument(
+        "--no-pulls",
+        dest="pulls",
+        action="store_false",
+        help="do not ask GitHub for the pull requests open for an RFC, and link none of them",
+    )
+    parser.add_argument(
         "--preview-of",
         default="",
         metavar="URL",
@@ -509,7 +657,13 @@ def main():
         # the root: the preferred version with the pages of the site, which show the latest state
         # (version history, implementations) for every version
         rfcs = {"source": args.rfcs_source} if args.rfcs_source else listing["rfcs"]
-        latest = {"ref": preferred["ref"], "source": preferred.get("source"), "latest": True, "rfcs_from": rfcs}
+        latest = {
+            "ref": preferred["ref"],
+            "source": preferred.get("source"),
+            "latest": True,
+            "rfcs_from": rfcs,
+            "rfc_pulls": open_pulls(listing["rfcs"]["ref"]) if args.pulls else {},
+        }
         versions = [latest, *data_models(versions), *versions]
     # the changelogs of the development version, for every build; a preview shows its own
     changelogs = {

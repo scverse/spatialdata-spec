@@ -33,8 +33,12 @@ uv run build.py --site-url http://localhost:8000/   # every version in versions.
 uv run build.py --ref some-branch                   # one branch or tag, as a preview
 uv run build.py --source ../spatialdata-spec        # a working copy, as a preview
 uv run build.py --rfcs-source ../rfcs               # every version, with a working copy of the RFCs
+uv run build.py --no-pulls                          # offline: no links to the open RFC pull requests
 python -m http.server -d _site                      # then open http://localhost:8000/
 ```
+
+The table of RFCs and each RFC's page link the pull requests open for it, and their previews, from
+the GitHub API (with `GITHUB_TOKEN` or `GH_TOKEN` if set); without network they are left out.
 
 An entry of `versions.toml` may also give `source = "<directory>"`, to build it from a directory
 instead of its tag (for example the output of `tools/write_history.py --out` on `history-draft`).
