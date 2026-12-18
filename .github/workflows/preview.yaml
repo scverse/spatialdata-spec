@@ -6,12 +6,29 @@ name: Preview
 # its RFCs to https://pr-<number>.spatialdata-spec.pages.dev/ (Cloudflare
 # Pages), by the workflow preview.yaml of the branch site; the pull request links it as a
 # deployment ("View deployment").
+#
+# Opening, closing, reopening or pushing to a pull request against this branch also deploys the
+# published site, which links the pull requests open for each RFC and the preview of each
+# (build.py, open_pulls): an RFC whose text is still in a pull request leads a reader there instead
+# of ending in a stub. On a push too, because it can change which RFCs the pull request touches.
+# That runs on pull_request_target, because a pull request from a fork has a read-only token and
+# cannot dispatch site.yaml; this workflow then runs as it is on this branch and never checks out or
+# runs the code of the pull request, it only asks GitHub to run site.yaml of the branch site. Only
+# for a pull request by an owner, member or collaborator of the repository, the authors whose pull
+# requests the site links from the start: a pull request by anyone else deploys nothing. Theirs is
+# linked once a maintainer has approved the deployment of its preview, which deploys the site too
+# (fork-preview.yaml of main), and closing it deploys the site to take the link away again, when
+# someone other than its author closes it (which needs at least triage access to the repository).
 
 on:
   push:
     branches: [rfcs]
   pull_request:
     branches: [rfcs]
+  # deploys the published site; never checks out the pull request, see above
+  pull_request_target: # zizmor: ignore[dangerous-triggers]
+    branches: [rfcs]
+    types: [opened, reopened, closed, synchronize]
 
 permissions:
   contents: read
@@ -19,7 +36,14 @@ permissions:
 jobs:
   site:
     name: Deploy the site
-    if: github.event_name == 'push'
+    # a push; a pull request by an author the site links from the start (build.py, TRUSTED); or one by
+    # anyone else, closed by someone else, who needs at least triage access for that (see above)
+    if: >-
+      github.event_name == 'push'
+      || (github.event_name == 'pull_request_target'
+          && (contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.pull_request.author_association)
+              || (github.event.action == 'closed'
+                  && github.event.sender.login != github.event.pull_request.user.login)))
     runs-on: ubuntu-latest
     permissions:
       actions: write # workflow_dispatch of site.yaml
