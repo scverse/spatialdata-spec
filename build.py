@@ -288,40 +288,68 @@ def preview_approved(number):
     return False
 
 
-# the statuses of an RFC while its pull request is open, in the order it goes through them: it is
-# written in the pull request (draft), then discussed and revised there (under review), and merged
-# once decided, as accepted, rejected or withdrawn (pages/contributing.md, rfcs.md)
-IN_PULL = ("draft", "under review")
+# the statuses of an RFC while its pull request is open, in the order it goes through them: one pull
+# request per RFC, opened with its header and abstract to list an idea (idea) or once it is agreed
+# to be written (planned), in which it is written (draft), then discussed and revised (under
+# review), and which is merged once it is decided, as accepted, rejected or withdrawn
+# (pages/contributing.md, rfcs.md)
+IN_PULL = ("idea", "planned", "draft", "under review")
+# the fields of an RFC's header that its row of the table shows
+ROW_FIELDS = ("title", "type", "authors", "status", "created")
 
 
-def proposed_status(path, ref):
-    """The status in the header of an RFC file at a commit of a pull request, if it is one of
-    IN_PULL, else None: the authors move it from draft to under review in the pull request itself.
-    A decision is the merge, so a pull request that says accepted, rejected or withdrawn only
-    proposes it, and a header that cannot be read says nothing."""
+def pull_header(path, ref):
+    """The header of an RFC file at a commit of a pull request, its fields of the table only
+    (ROW_FIELDS), as text; None if it cannot be read. The status is kept only if it is one of
+    IN_PULL: the authors move it along in the pull request itself, but a decision is the merge, so a
+    pull request that says accepted, rejected or withdrawn only proposes it."""
     import base64
+    from datetime import date
 
     import yaml
 
     content = github(f"repos/{REPOSITORY}/contents/{path}?ref={ref}")
     try:
         text = base64.b64decode(content["content"]).decode("utf-8")
-        status = yaml.safe_load(text.split("---\n", 2)[1]).get("status")
+        head = yaml.safe_load(text.split("---\n", 2)[1])
+        fields = {k: str(v) for k in ROW_FIELDS if isinstance(v := head.get(k), (str, int, date))}
     except (KeyError, IndexError, ValueError, AttributeError, yaml.YAMLError):
         return None
-    return status if status in IN_PULL else None
+    if fields.get("status") not in IN_PULL:
+        fields.pop("status", None)
+    return fields
+
+
+# a link to a GitHub account, as the template writes the authors: [@handle](https://github.com/handle)
+GITHUB_ACCOUNT = re.compile(r"\[@([A-Za-z0-9-]{1,39})\]\(https://github\.com/\1\)")
+
+
+def plain(text):
+    """Text of a pull request as Markdown that shows it as it is, on one line: every ASCII
+    punctuation character is escaped, so that nothing in it is markup (no link, role, math, HTML or
+    table cell). Only links to GitHub accounts stay links, rebuilt here from the handle alone."""
+    text = "".join(c for c in " ".join(str(text).split()) if c.isprintable())
+    handles = []
+
+    def hold(match):
+        handles.append(match[1])
+        return f"\0{len(handles) - 1}\0"
+
+    text = re.sub(r"[!-/:-@\[-`{-~]", lambda m: "\\" + m[0], GITHUB_ACCOUNT.sub(hold, text))
+    return re.sub(r"\0(\d+)\0", lambda m: f"[@{handles[int(m[1])]}](https://github.com/{handles[int(m[1])]})", text)
 
 
 def open_pulls(base):
     """The open pull requests against the branch base, by the number of the RFC each one touches:
-    {6: [{"number": 122, "stem": "0006-spatial-anndata", "preview": True, "status": "draft"}]}.
+    {6: [{"number": 122, "stem": "0006-spatial-anndata", "preview": True, "status": "draft",
+          "header": {"title": "Spatial AnnData", ...}}]}.
 
-    An RFC whose text is still in a pull request is listed on the site all the same, as the branch
-    has it, with the pull request and its preview linked from the table and from the page itself: a
-    reader of the published site reaches the proposal instead of a stub that ends in nothing. A pull
-    request belongs to every RFC whose file it touches, so one that revises several is linked from
-    each of their rows. The status of the RFC in the pull request is read from its header there
-    (proposed_status): an RFC stays in its pull request until it is decided.
+    An RFC stays in its pull request until it is decided, and is listed on the site all the same:
+    with its header there if the branch does not have it yet (rfc_table), and with the pull request
+    and its preview linked from the table and from its page, so that a reader of the published site
+    reaches the proposal. A pull request belongs to every RFC whose file it touches, so one that
+    revises several is linked from each of their rows. The status of the RFC in the pull request is
+    read from its header there (pull_header).
 
     A pull request by an owner, member or collaborator of the repository (TRUSTED) is linked from
     the start; anyone else's only once a maintainer has approved the deployment of its preview
@@ -348,11 +376,13 @@ def open_pulls(base):
                 # a file the pull request removes has no page in its preview
                 kept = changed.get("status") != "removed"
                 if kept or key not in found:
+                    header = pull_header(changed["filename"], head["sha"]) if kept else None
                     found[key] = {
                         "number": pull["number"],
                         "stem": Path(changed["filename"]).stem,
                         "preview": kept and has_preview,
-                        "status": proposed_status(changed["filename"], head["sha"]) if kept else None,
+                        "status": (header or {}).get("status"),
+                        "header": header,
                     }
     except (urllib.error.URLError, TimeoutError, OSError, ValueError, KeyError, TypeError, AttributeError) as error:
         print(f"build.py: open pull requests are not linked from the RFCs ({error!r})", flush=True)
@@ -377,7 +407,7 @@ def pull_links(pulls):
 
 
 # statuses that mean the RFC has not been written up on the branch: an open pull request for one of
-# these holds the text itself, so the RFC is a draft (rfcs.md explains the statuses)
+# these holds it, and gives its status (rfc_status; rfcs.md explains the statuses)
 UNWRITTEN = ("", "idea", "planned")
 
 
@@ -385,18 +415,17 @@ def rfc_status(head, pulls):
     """The status of an RFC as the table and its page show it, and the pull requests open for it.
 
     Without an open pull request, the status of its header on the branch. With one, while the RFC
-    is not decided yet: the status its pull requests give it (IN_PULL), the furthest one if they
-    differ, and draft if none says; an RFC planned on the branch whose text is in a pull request is
-    therefore a draft. A decided RFC keeps its status: a pull request that revises it does not
+    is not decided yet: the furthest status of IN_PULL that the branch or its pull requests give it,
+    and draft if none does. A decided RFC keeps its status: a pull request that revises it does not
     change it until merged."""
     status = str(head.get("status", ""))
     if not pulls:
-        if status in IN_PULL:  # said to be in a pull request, and none is open: a header to correct
+        if status in ("draft", "under review"):  # said to be in a pull request, and none is open
             print(f"build.py: RFC {head['rfc']} is {status} with no open pull request", flush=True)
         return status
-    if status in UNWRITTEN or status in IN_PULL:
-        proposed = [p["status"] for p in pulls if p.get("status") in IN_PULL]
-        status = max([status if status in IN_PULL else "draft", *proposed], key=IN_PULL.index)
+    if status in UNWRITTEN + IN_PULL:
+        given = [s for s in (status, *(p.get("status") for p in pulls)) if s in IN_PULL]
+        status = max(given, key=IN_PULL.index) if given else "draft"
     return f"{status} — {pull_links(pulls)}"
 
 
@@ -432,17 +461,38 @@ def rfc_header(path, head, status):
 def rfc_table(docs, pulls):
     """The table of RFCs on rfcs.md, from the headers of the numbered files in rfcs/ (not the template);
     a field missing from a header leaves its cell empty. The status of each RFC also carries the pull
-    requests open for it (open_pulls), on the table and on the RFC's own page."""
+    requests open for it (open_pulls), on the table and on the RFC's own page.
+
+    An RFC that is only in a pull request, not on the branch yet, has a row too, from its header in
+    the pull request (open_pulls): its title leads to the preview of its page, or to the pull request
+    while there is no preview. That text comes from the pull request, so it is shown as it is
+    (plain), never as markup; the RFC has no page on the site until it is merged."""
     import yaml
 
-    rows = []
+    rows = {}  # by number of the RFC, from its file name, as open_pulls has them
     for path in sorted((docs / "rfcs").glob("[0-9]*.md")):
         head = yaml.safe_load(path.read_text(encoding="utf-8").split("---\n", 2)[1])
-        status = rfc_status(head, pulls.get(int(head["rfc"]), []))
+        number = int(path.stem.split("-", 1)[0])
+        status = rfc_status(head, pulls.get(number, []))
         rfc_header(path, head, status)
-        rows.append(
+        rows[number] = (
             f"| {head['rfc']} | {{doc}}`{head['title']} <rfcs/{path.stem}>` | {head.get('type', '')} "
             f"| {head.get('authors', '')} | {status} | {head.get('created', '')} |"
+        )
+    for number, open_for in pulls.items():
+        pull = next((p for p in open_for if p.get("header") is not None), None)
+        if number in rows or pull is None:
+            continue
+        head = pull["header"]
+        if pull["preview"]:
+            target = PREVIEW_URL.format(number=pull["number"]) + f"rfcs/{pull['stem']}"
+        else:
+            target = f"{REPOSITORY_URL}/pull/{pull['number']}"
+        title = plain(head.get("title") or f"RFC {number}")
+        rows[number] = (
+            f"| {number} | [{title}]({target}) | {plain(head.get('type', ''))} "
+            f"| {plain(head.get('authors', ''))} | {rfc_status({'rfc': number}, open_for)} "
+            f"| {plain(head.get('created', ''))} |"
         )
     header = [
         "| No. | RFC | Type | Authors | Status | Created |",
@@ -451,7 +501,7 @@ def rfc_table(docs, pulls):
     page = docs / "rfcs.md"
     text = page.read_text(encoding="utf-8")
     start, end = "% begin rfc-table\n", "% end rfc-table"
-    table = "\n".join(header + rows) + "\n"
+    table = "\n".join(header + [rows[n] for n in sorted(rows)]) + "\n"
     page.write_text(text[: text.index(start) + len(start)] + table + text[text.index(end) :], encoding="utf-8")
 
 
