@@ -12,11 +12,14 @@ new RFCs start from the {doc}`RFC template <rfcs/template>`.
 Type: what the RFC changes, one or more of *data model* · *storage format* · *Spatial AnnData*;
 *discussion* when it changes none of them, e.g. an RFC about implementations.
 
-Statuses: *idea* (not yet written up) · *planned* (agreed to be written) · *draft* (pull request
-open) · *under review* (on this page, discussed and revised) · *accepted* (design agreed) ·
-*specified* (in the draft of the next version) · *released* (in a released version) · *rejected* ·
-*withdrawn* (by its authors); the process, with a figure, is in
-{ref}`the contributing guide <contributing-rfcs>`.
+Statuses: *idea* (not yet written up) · *planned* (agreed to be written) · *draft* (being written)
+· *under review* (discussed and revised) · *accepted* (design agreed) · *specified* (in the draft of
+the next version) · *released* (in a released version) · *rejected* · *withdrawn* (by its authors).
+
+Each RFC has one pull request, opened when it is first listed (*idea* or *planned*) and merged when
+it is decided (*accepted*, *rejected* or *withdrawn*). Until then, the table lists the RFC from its
+pull request, links the pull request and the preview it deploys, and shows the status the RFC has
+there. The process, with a figure, is in {ref}`the contributing guide <contributing-rfcs>`.
 
 ```{toctree}
 :hidden: true

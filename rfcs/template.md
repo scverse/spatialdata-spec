@@ -1,8 +1,8 @@
 ---
-rfc: N  # the next number not used on the branch or by an open pull request, never reused; the file is rfcs/NNNN-name.md; on a clash, the pull request merged second renumbers
+rfc: N  # the next number not used on the branch or by an open pull request, never reused, reserved by opening the RFC's pull request early (status idea or planned); the file is rfcs/NNNN-name.md; on a clash, the pull request merged second renumbers
 title: "Title"
 authors: "First Author ([@first-author](https://github.com/first-author)), Second Author; input from Third Person ([@third-person](https://github.com/third-person)), Fourth Person"  # names, no email addresses; GitHub handles optional
-status: "draft"  # idea, planned, draft, under review, accepted, specified, released, rejected or withdrawn
+status: "planned"  # idea, planned, draft, under review, accepted, specified, released, rejected or withdrawn; changed in the RFC's pull request as it goes along (planned, then draft, then under review), and to the decision before it is merged
 type: "data model; storage format; Spatial AnnData; discussion"  # keep what applies: any of data model, storage format, Spatial AnnData; or discussion alone, when the RFC changes neither
 created: YYYY-MM-DD
 ---
@@ -42,10 +42,10 @@ pull request with the changes to the specification.
 
 ## Discussion
 
-Links to where the RFC is discussed (the issue for its comments, and any Zulip topics or calls),
-and the open questions. When the RFC is accepted or rejected: the decision and its reasons, the
-main arguments, how significant concerns were addressed and the questions left for later, as a
-summary, not every comment.
+Links to where the RFC is discussed (its pull request, and any Zulip topics or calls), and the open
+questions. When the RFC is decided, before its pull request is merged: the decision and its
+reasons, the main arguments, how significant concerns were addressed and the questions left for
+later, as a summary, not every comment.
 
 ## References
 
