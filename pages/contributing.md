@@ -60,27 +60,32 @@ places at once. The figure shows who takes each step and how the status of the R
 
 1. **Pitch**. Float an idea on Zulip or in an issue, without a full RFC yet; it can already be
    listed on the {doc}`RFC page <rfcs>`.
-2. **Plan**. Agree with the developers to write up the proposal.
+2. **Plan**. Agree with the developers to write up the proposal. A short pull request with the
+   header and abstract of the RFC, status *planned*, reserves its number and lists it on the
+   {doc}`RFC page <rfcs>`.
 3. **Propose**. Open a pull request against the branch
-   [`rfcs`](https://github.com/scverse/spatialdata-spec/tree/rfcs) that adds
-   `rfcs/<number>-<name>.md` from the {doc}`template <rfcs/template>`. The RFC explains the
-   motivation, the design, the alternatives considered and the implications, in enough detail to
-   decide on the design and later specify it.
-4. **Announcement**. The pull request is merged, so that the RFC appears on the RFC page; one
-   GitHub issue is opened for its comments, linked from its Discussion section, and comments are
-   called for on Zulip.
-5. **Discuss**. Comments go to that issue; feedback from Zulip, calls or elsewhere is summarized
-   there, and a comment on a passage can be a pull request against the RFC file. Until the
-   decision, the RFC is the only place the design is written down; no pull requests against the
+   [`rfcs`](https://github.com/scverse/spatialdata-spec/tree/rfcs) that writes
+   `rfcs/<number>-<name>.md` from the {doc}`template <rfcs/template>`, status *draft*. The RFC
+   explains the motivation, the design, the alternatives considered and the implications, in enough
+   detail to decide on the design and later specify it. The RFC stays in this pull request until
+   it is decided; meanwhile the RFC page links the pull request and the preview it deploys, and shows
+   the status the RFC has in it.
+4. **Announcement**. When the RFC is ready for comments, its authors change its status to
+   *under review* in the pull request, and comments are called for on Zulip, with a link to it.
+5. **Discuss**. Comments go to the pull request: on a passage, as a review comment on its lines; on
+   the whole, in its conversation. Feedback from Zulip, calls or elsewhere is summarized there. Until
+   the decision, the RFC is the only place the design is written down; no pull requests against the
    specification are opened yet. Prototype implementations are welcome to test feasibility, linked
    from the Implementation section.
-6. **Revise**. Update the RFC by further pull requests to its file; a substantial revision is
-   announced again. The authors can also withdraw the RFC.
+6. **Revise**. Update the RFC by further commits to its pull request, not by rewriting the ones
+   that were commented on (force-pushing), so that the comments stay with the lines they are about;
+   a substantial revision is announced again. The authors can also withdraw the RFC.
 7. **Decision**. Once the comments have been considered, the RFC is decided following the
    [scverse governance](https://github.com/scverse/governance/blob/main/roles.md#decision-making-process),
-   and the decision, its reasons and the discussion are summarized in the Discussion section. An
-   acceptance agrees on the design, not on a release, and names who writes the specification pull
-   requests, by default the RFC authors.
+   and the decision, its reasons and the discussion are summarized in the Discussion section. The
+   pull request is then merged with the status *accepted*, *rejected* or *withdrawn*, so that every
+   RFC stays on the RFC page whatever its outcome. An acceptance agrees on the design, not on a
+   release, and names who writes the specification pull requests, by default the RFC authors.
 8. **Specify**. Open pull requests for the accepted design against
    [`storage-format`](https://github.com/scverse/spatialdata-spec/tree/storage-format), the draft of the next version (see
    {ref}`storage-next`), and, if the data model changes, against
