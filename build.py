@@ -288,15 +288,40 @@ def preview_approved(number):
     return False
 
 
+# the statuses of an RFC while its pull request is open, in the order it goes through them: it is
+# written in the pull request (draft), then discussed and revised there (under review), and merged
+# once decided, as accepted, rejected or withdrawn (pages/contributing.md, rfcs.md)
+IN_PULL = ("draft", "under review")
+
+
+def proposed_status(path, ref):
+    """The status in the header of an RFC file at a commit of a pull request, if it is one of
+    IN_PULL, else None: the authors move it from draft to under review in the pull request itself.
+    A decision is the merge, so a pull request that says accepted, rejected or withdrawn only
+    proposes it, and a header that cannot be read says nothing."""
+    import base64
+
+    import yaml
+
+    content = github(f"repos/{REPOSITORY}/contents/{path}?ref={ref}")
+    try:
+        text = base64.b64decode(content["content"]).decode("utf-8")
+        status = yaml.safe_load(text.split("---\n", 2)[1]).get("status")
+    except (KeyError, IndexError, ValueError, AttributeError, yaml.YAMLError):
+        return None
+    return status if status in IN_PULL else None
+
+
 def open_pulls(base):
     """The open pull requests against the branch base, by the number of the RFC each one touches:
-    {6: [{"number": 122, "stem": "0006-spatial-anndata", "preview": True}]}.
+    {6: [{"number": 122, "stem": "0006-spatial-anndata", "preview": True, "status": "draft"}]}.
 
     An RFC whose text is still in a pull request is listed on the site all the same, as the branch
     has it, with the pull request and its preview linked from the table and from the page itself: a
     reader of the published site reaches the proposal instead of a stub that ends in nothing. A pull
     request belongs to every RFC whose file it touches, so one that revises several is linked from
-    each of their rows.
+    each of their rows. The status of the RFC in the pull request is read from its header there
+    (proposed_status): an RFC stays in its pull request until it is decided.
 
     A pull request by an owner, member or collaborator of the repository (TRUSTED) is linked from
     the start; anyone else's only once a maintainer has approved the deployment of its preview
@@ -323,8 +348,12 @@ def open_pulls(base):
                 # a file the pull request removes has no page in its preview
                 kept = changed.get("status") != "removed"
                 if kept or key not in found:
-                    found[key] = {"number": pull["number"], "stem": Path(changed["filename"]).stem}
-                    found[key]["preview"] = kept and has_preview
+                    found[key] = {
+                        "number": pull["number"],
+                        "stem": Path(changed["filename"]).stem,
+                        "preview": kept and has_preview,
+                        "status": proposed_status(changed["filename"], head["sha"]) if kept else None,
+                    }
     except (urllib.error.URLError, TimeoutError, OSError, ValueError, KeyError, TypeError, AttributeError) as error:
         print(f"build.py: open pull requests are not linked from the RFCs ({error!r})", flush=True)
         return {}
@@ -353,17 +382,22 @@ UNWRITTEN = ("", "idea", "planned")
 
 
 def rfc_status(head, pulls):
-    """The status of an RFC as the table and its page show it: the status of its header, said to be
-    a draft while a pull request holds the text that the branch does not have yet, and the pull
-    requests open for it."""
+    """The status of an RFC as the table and its page show it, and the pull requests open for it.
+
+    Without an open pull request, the status of its header on the branch. With one, while the RFC
+    is not decided yet: the status its pull requests give it (IN_PULL), the furthest one if they
+    differ, and draft if none says; an RFC planned on the branch whose text is in a pull request is
+    therefore a draft. A decided RFC keeps its status: a pull request that revises it does not
+    change it until merged."""
     status = str(head.get("status", ""))
-    if pulls and status in UNWRITTEN:
-        status = "draft"
     if not pulls:
-        if status == "draft":  # said to have a pull request open, and none has: a header to correct
-            print(f"build.py: RFC {head['rfc']} is a draft with no open pull request", flush=True)
+        if status in IN_PULL:  # said to be in a pull request, and none is open: a header to correct
+            print(f"build.py: RFC {head['rfc']} is {status} with no open pull request", flush=True)
         return status
-    return f"{status} — {pull_links(pulls)}" if status else pull_links(pulls)
+    if status in UNWRITTEN or status in IN_PULL:
+        proposed = [p["status"] for p in pulls if p.get("status") in IN_PULL]
+        status = max([status if status in IN_PULL else "draft", *proposed], key=IN_PULL.index)
+    return f"{status} — {pull_links(pulls)}"
 
 
 def rfc_header(path, head, status):
