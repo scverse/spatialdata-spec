@@ -31,8 +31,8 @@ by = [top, cy["plan"], cy["propose"], cy["publish"], cy["decide"], cy["merge"], 
 statuses = ["idea", "planned", "draft", "under\nreview", "accepted", "specified", "released"]
 steps = [
     ("idea", "Pitch", "Float an idea; no full RFC yet.", "community"),
-    ("plan", "Plan", "Agree to write up the proposal.", "authors"),
-    ("propose", "Propose", "Open an RFC PR using the template.", "authors"),
+    ("plan", "Plan", "Agree; open the RFC PR (planned).", "authors"),
+    ("propose", "Propose", "Write the RFC in its PR.", "authors"),
     ("publish", "Announcement", "Set under review; call for comments.", "developers"),
     ("discuss", "Discuss", "Comments on the PR; Zulip, calls, etc.", "community"),
     ("revise", "Revise", "Update the RFC in its PR.", "authors"),

@@ -58,18 +58,17 @@ status, as the record of a design and the reasons for it.
 An RFC is decided before the specification is changed, so that a design is never revised in two
 places at once. The figure shows who takes each step and how the status of the RFC changes.
 
-1. **Pitch**. Float an idea on Zulip or in an issue, without a full RFC yet; it can already be
-   listed on the {doc}`RFC page <rfcs>`.
-2. **Plan**. Agree with the developers to write up the proposal. A short pull request with the
-   header and abstract of the RFC, status *planned*, reserves its number and lists it on the
-   {doc}`RFC page <rfcs>`.
-3. **Propose**. Open a pull request against the branch
-   [`rfcs`](https://github.com/scverse/spatialdata-spec/tree/rfcs) that writes
-   `rfcs/<number>-<name>.md` from the {doc}`template <rfcs/template>`, status *draft*. The RFC
-   explains the motivation, the design, the alternatives considered and the implications, in enough
-   detail to decide on the design and later specify it. The RFC stays in this pull request until
-   it is decided; meanwhile the RFC page links the pull request and the preview it deploys, and shows
-   the status the RFC has in it.
+1. **Pitch**. Float an idea on Zulip or in an issue, without a full RFC yet. To list it on the
+   {doc}`RFC page <rfcs>` already, open its pull request (see Plan) with status *idea*.
+2. **Plan**. Agree with the developers to write up the proposal, and open its pull request against
+   the branch [`rfcs`](https://github.com/scverse/spatialdata-spec/tree/rfcs), if there is none
+   yet: one pull request per RFC, until it is decided. It adds `rfcs/<number>-<name>.md` from the
+   {doc}`template <rfcs/template>`, at first with only the header and abstract, status *planned*,
+   as a draft pull request; that reserves its number and lists it on the RFC page.
+3. **Propose**. Write the RFC in its pull request, status *draft*. The RFC explains the motivation,
+   the design, the alternatives considered and the implications, in enough detail to decide on the
+   design and later specify it. While the pull request is open, the RFC page lists the RFC from it,
+   links the pull request and the preview it deploys, and shows the status the RFC has in it.
 4. **Announcement**. When the RFC is ready for comments, its authors change its status to
    *under review* in the pull request, and comments are called for on Zulip, with a link to it.
 5. **Discuss**. Comments go to the pull request: on a passage, as a review comment on its lines; on
@@ -89,16 +88,19 @@ places at once. The figure shows who takes each step and how the status of the R
 8. **Specify**. Open pull requests for the accepted design against
    [`storage-format`](https://github.com/scverse/spatialdata-spec/tree/storage-format), the draft of the next version (see
    {ref}`storage-next`), and, if the data model changes, against
-   [`data-model`](https://github.com/scverse/spatialdata-spec/tree/data-model) (see {ref}`contributing-versions`); link them from the Implementation section of
-   the RFC. A substantive change of the design goes back into the RFC first, as a revision.
+   [`data-model`](https://github.com/scverse/spatialdata-spec/tree/data-model) (see {ref}`contributing-versions`); the RFC links them from its Implementation
+   section with the release (see Release). A substantive change of the design goes back into the
+   RFC first, as a revision.
 9. **Review**. The pull requests are merged after an approving review by another developer, which
    does not reopen the decision. Editorial clarifications are settled here, and the RFC is updated
    where needed; requested changes go back to Specify.
 10. **Release**. A release includes only specified changes that meet its requirements (see
-    {ref}`contributing-versions`). Before a version is released, every *accepted* RFC is either
-    *specified* in it or moved to a later version, noted in the RFC, so that none waits without a
-    plan. When the version is released with an implementation that reads and writes it, the RFC
-    links to that version.
+    {ref}`contributing-versions`). Before a version is released, one pull request against `rfcs`
+    updates every *accepted* RFC: *specified* in it, with the specification pull requests in its
+    Implementation section, or moved to a later version, so that none waits without a plan. When
+    the version is released with an implementation that reads and writes it, another one sets its
+    RFCs to *released* and links them to that version: the RFCs of a release are updated together,
+    not each by a pull request of its own.
 
 (contributing-versions)=
 ## Versions and releases
