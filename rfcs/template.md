@@ -1,8 +1,8 @@
 ---
-rfc: N  # the next number not used on the branch or by an open pull request, never reused, reserved early by the pull request of its plan (status planned); the file is rfcs/NNNN-name.md; on a clash, the pull request merged second renumbers
+rfc: N  # the next number not used on the branch or by an open pull request, never reused, reserved by opening the RFC's pull request early (status idea or planned); the file is rfcs/NNNN-name.md; on a clash, the pull request merged second renumbers
 title: "Title"
 authors: "First Author ([@first-author](https://github.com/first-author)), Second Author; input from Third Person ([@third-person](https://github.com/third-person)), Fourth Person"  # names, no email addresses; GitHub handles optional
-status: "draft"  # idea, planned, draft, under review, accepted, specified, released, rejected or withdrawn
+status: "planned"  # idea, planned, draft, under review, accepted, specified, released, rejected or withdrawn; changed in the RFC's pull request as it goes along (planned, then draft, then under review), and to the decision before it is merged
 type: "data model; storage format; Spatial AnnData; discussion"  # keep what applies: any of data model, storage format, Spatial AnnData; or discussion alone, when the RFC changes neither
 created: YYYY-MM-DD
 ---
