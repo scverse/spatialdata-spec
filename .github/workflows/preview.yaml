@@ -50,6 +50,10 @@ jobs:
       # links between versions are absolute: they lead to this deployment itself
       SITE_URL: https://pr-${{ github.event.pull_request.number }}.spatialdata-spec.pages.dev/
       PR: ${{ github.event.pull_request.number }}
+      # the open pull requests build.py links from the RFCs, from the API. This workflow grants no
+      # pull-requests: read (its callers would have to grant it first, or fail to start), so the
+      # token may be refused; build.py then asks without it, and links none if that fails too
+      GITHUB_TOKEN: ${{ github.token }}
     steps:
       - name: Check out the website code (this commit, or site when called by another branch)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
